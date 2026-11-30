@@ -46,7 +46,7 @@ func main() {
 		DB:     pool,
 	})
 
-	mux := routes(auth, profile)
+	mux := routes(logger, auth, profile)
 
 	server := http.Server{
 		Addr:         fmt.Sprintf("%s:%d", cfg.server.host, cfg.server.port),

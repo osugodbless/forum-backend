@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"log/slog"
 	"net/http"
 )
 
@@ -9,7 +10,7 @@ type Module interface {
 	RegisterRoutes(mux *http.ServeMux)
 }
 
-func routes(modules ...Module) http.Handler {
+func routes(logger *slog.Logger, modules ...Module) http.Handler {
 	mux := http.NewServeMux()
 
 	handleHealthCheck(mux)
@@ -18,7 +19,7 @@ func routes(modules ...Module) http.Handler {
 		module.RegisterRoutes(mux)
 	}
 
-	return SetSecurityHeaders(mux)
+	return logRequest(logger)(SetSecurityHeaders(mux))
 }
 
 func handleHealthCheck(mux *http.ServeMux) {

@@ -5,10 +5,6 @@ import (
 	"net/http"
 )
 
-type appMiddleware struct {
-	logger *slog.Logger
-}
-
 func SetSecurityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests")
@@ -21,15 +17,19 @@ func SetSecurityHeaders(next http.Handler) http.Handler {
 	})
 }
 
-func (app) logRequest(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var (
-			ip     = r.RemoteAddr
-			proto  = r.Proto
-			method = r.Method
-			uri    = r.URL.RequestURI()
-		)
+func logRequest(logger *slog.Logger) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			var (
+				ip     = r.RemoteAddr
+				proto  = r.Proto
+				method = r.Method
+				uri    = r.URL.RequestURI()
+			)
 
-		next.ServeHTTP(w, r)
-	})
+			logger.Info("recieved request", "ip", ip, "proto", proto, "method", method, "uri", uri)
+
+			next.ServeHTTP(w, r)
+		})
+	}
 }
