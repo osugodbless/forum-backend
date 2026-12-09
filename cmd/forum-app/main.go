@@ -10,6 +10,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/osugodbless/forum-backend/internal/auth"
+	"github.com/osugodbless/forum-backend/internal/platform/jsonutil"
 	"github.com/osugodbless/forum-backend/internal/profile"
 )
 
@@ -37,16 +38,18 @@ func main() {
 
 	// txManager := database.NewTxManager(pool)
 
+	responder := jsonutil.NewResponder(logger)
+
 	profile := profile.New(profile.Deps{
-		Logger: logger,
-		DB:     pool,
+		Responder: responder,
+		DB:        pool,
 	})
 	auth := auth.New(auth.Deps{
-		Logger: logger,
-		DB:     pool,
+		Responder: responder,
+		DB:        pool,
 	})
 
-	mux := routes(logger, auth, profile)
+	mux := routes(responder, auth, profile)
 
 	server := http.Server{
 		Addr:         fmt.Sprintf("%s:%d", cfg.server.host, cfg.server.port),

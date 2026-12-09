@@ -14,11 +14,11 @@ import (
 type EnvelopeJSON map[string]any
 
 type Responder struct {
-	logger *slog.Logger
+	Logger *slog.Logger
 }
 
 func NewResponder(logger *slog.Logger) *Responder {
-	return &Responder{logger: logger}
+	return &Responder{Logger: logger}
 }
 
 func (res *Responder) WriteJSON(w http.ResponseWriter, status int, data any, headers http.Header) error {
@@ -101,7 +101,7 @@ func (res *Responder) ReadJSON(w http.ResponseWriter, r *http.Request, dst any) 
 }
 
 func (res *Responder) logError(r *http.Request, err error) {
-	res.logger.Error("http request failed", "error", err.Error(), "method", r.Method, "url", r.URL.RequestURI())
+	res.Logger.Error("http request failed", "error", err.Error(), "method", r.Method, "url", r.URL.RequestURI())
 }
 
 func (res *Responder) ErrorResponse(w http.ResponseWriter, r *http.Request, status int, message any) {

@@ -2,15 +2,16 @@ package main
 
 import (
 	"encoding/json"
-	"log/slog"
 	"net/http"
+
+	"github.com/osugodbless/forum-backend/internal/platform/jsonutil"
 )
 
 type Module interface {
 	RegisterRoutes(mux *http.ServeMux)
 }
 
-func routes(logger *slog.Logger, modules ...Module) http.Handler {
+func routes(responder *jsonutil.Responder, modules ...Module) http.Handler {
 	mux := http.NewServeMux()
 
 	handleHealthCheck(mux)
@@ -19,7 +20,7 @@ func routes(logger *slog.Logger, modules ...Module) http.Handler {
 		module.RegisterRoutes(mux)
 	}
 
-	return logRequest(logger)(SetSecurityHeaders(mux))
+	return recoverPanic(responder)(logRequest(responder)(SetSecurityHeaders(mux)))
 }
 
 func handleHealthCheck(mux *http.ServeMux) {

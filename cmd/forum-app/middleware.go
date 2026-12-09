@@ -1,8 +1,10 @@
 package main
 
 import (
-	"log/slog"
+	"fmt"
 	"net/http"
+
+	"github.com/osugodbless/forum-backend/internal/platform/jsonutil"
 )
 
 func SetSecurityHeaders(next http.Handler) http.Handler {
@@ -17,7 +19,7 @@ func SetSecurityHeaders(next http.Handler) http.Handler {
 	})
 }
 
-func logRequest(logger *slog.Logger) func(http.Handler) http.Handler {
+func logRequest(responder *jsonutil.Responder) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			var (
@@ -27,7 +29,23 @@ func logRequest(logger *slog.Logger) func(http.Handler) http.Handler {
 				uri    = r.URL.RequestURI()
 			)
 
-			logger.Info("recieved request", "ip", ip, "proto", proto, "method", method, "uri", uri)
+			responder.Logger.Info("recieved request", "ip", ip, "proto", proto, "method", method, "uri", uri)
+
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+func recoverPanic(responder *jsonutil.Responder) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			defer func() {
+				if err := recover(); err != nil {
+					// Close the connection and send a 500 Internal Server Error response
+					w.Header().Set("Connection", "close")
+					responder.ServerErrorResponse(w, r, fmt.Errorf("%s", err))
+				}
+			}()
 
 			next.ServeHTTP(w, r)
 		})

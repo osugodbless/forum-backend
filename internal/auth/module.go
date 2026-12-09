@@ -1,7 +1,6 @@
 package auth
 
 import (
-	"log/slog"
 	"net/http"
 
 	"github.com/osugodbless/forum-backend/internal/auth/adapters/postgres"
@@ -16,16 +15,15 @@ type Module struct {
 }
 
 type Deps struct {
-	Logger *slog.Logger
-	DB     database.DBTX
+	Responder *jsonutil.Responder
+	DB        database.DBTX
 }
 
 func New(d Deps) *Module {
 	store := postgres.NewUserModel(d.DB)
 
 	authService := domain.NewAuthService(store)
-	responder := jsonutil.NewResponder(d.Logger)
-	authHandler := restapi.NewHandler(authService, responder)
+	authHandler := restapi.NewHandler(authService, d.Responder)
 
 	return &Module{httpHandler: authHandler}
 }

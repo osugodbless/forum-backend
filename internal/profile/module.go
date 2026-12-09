@@ -1,7 +1,6 @@
 package profile
 
 import (
-	"log/slog"
 	"net/http"
 
 	"github.com/osugodbless/forum-backend/internal/platform/database"
@@ -14,16 +13,15 @@ type Module struct {
 }
 
 type Deps struct {
-	Logger *slog.Logger
-	DB     database.DBTX
+	Responder *jsonutil.Responder
+	DB        database.DBTX
 }
 
 func New(d Deps) *Module {
 	store := NewProfileModel(d.DB)
 
 	profileService := NewProfileService(store)
-	responder := jsonutil.NewResponder(d.Logger)
-	profileHandler := NewHandler(profileService, responder)
+	profileHandler := NewHandler(profileService, d.Responder)
 
 	return &Module{
 		Service:     profileService,
