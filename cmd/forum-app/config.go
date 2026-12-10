@@ -10,9 +10,10 @@ import (
 )
 
 type serverConfig struct {
-	host string
-	port int
-	env  string
+	host    string
+	port    int
+	env     string
+	version string
 }
 
 type DBConfig struct {
@@ -27,7 +28,7 @@ type appConfig struct {
 
 func LoadConfig() (*appConfig, error) {
 	err := godotenv.Load(filepath.Join(".", ".env"))
-	if err != nil {
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return nil, err
 	}
 
@@ -38,9 +39,10 @@ func LoadConfig() (*appConfig, error) {
 
 	return &appConfig{
 		server: serverConfig{
-			host: getEnv("APP_HOST", "localhost"),
-			port: getEnvInt("APP_PORT", 8080),
-			env:  getEnv("APP_ENVIRONMENT", "development"),
+			host:    getEnv("APP_HOST", "localhost"),
+			port:    getEnvInt("APP_PORT", 8080),
+			env:     getEnv("APP_ENVIRONMENT", "development"),
+			version: getEnv("APP_VERSION", "1.0.0"),
 		},
 		DB: DBConfig{
 			URL: dbURL,

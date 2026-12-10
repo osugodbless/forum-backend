@@ -49,11 +49,13 @@ func main() {
 		DB:        pool,
 	})
 
-	mux := routes(responder, auth, profile)
+	mux := http.NewServeMux()
+	handleHealthCheck(mux, cfg.server)
+	handler := routes(mux, responder, auth, profile)
 
 	server := http.Server{
 		Addr:         fmt.Sprintf("%s:%d", cfg.server.host, cfg.server.port),
-		Handler:      mux,
+		Handler:      handler,
 		IdleTimeout:  120 * time.Second,
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,

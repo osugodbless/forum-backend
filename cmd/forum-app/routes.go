@@ -11,11 +11,7 @@ type Module interface {
 	RegisterRoutes(mux *http.ServeMux)
 }
 
-func routes(responder *jsonutil.Responder, modules ...Module) http.Handler {
-	mux := http.NewServeMux()
-
-	handleHealthCheck(mux)
-
+func routes(mux *http.ServeMux, responder *jsonutil.Responder, modules ...Module) http.Handler {
 	for _, module := range modules {
 		module.RegisterRoutes(mux)
 	}
@@ -23,7 +19,7 @@ func routes(responder *jsonutil.Responder, modules ...Module) http.Handler {
 	return recoverPanic(responder)(logRequest(responder)(SetSecurityHeaders(mux)))
 }
 
-func handleHealthCheck(mux *http.ServeMux) {
+func handleHealthCheck(mux *http.ServeMux, config serverConfig) {
 	mux.HandleFunc("/v1/healthcheck", func(w http.ResponseWriter, r *http.Request) {
 		serverHealth := struct {
 			Status     string            `json:"status"`
@@ -31,8 +27,8 @@ func handleHealthCheck(mux *http.ServeMux) {
 		}{
 			Status: "available",
 			SystemInfo: map[string]string{
-				"environment": "development",
-				"version":     "1.0.0",
+				"environment": config.env,
+				"version":     config.version,
 			},
 		}
 		w.Header().Set("Content-Type", "application/json")
